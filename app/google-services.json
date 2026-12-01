@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "74561731869",
+    "firebase_url": "https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "uq-assignment",
+    "storage_bucket": "uq-assignment.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:74561731869:android:93f082b57a8774588435f4",
+        "android_client_info": {
+          "package_name": "com.example.uq_assignment"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "74561731869-t9ue7vc7usuclccd3cd57j6dksobb43e.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.uq_assignment",
+            "certificate_hash": "c7b38c208563566aa95b7cf10a6472d6e15eed0d"
+          }
+        },
+        {
+          "client_id": "74561731869-j2rokm1eatrqj4ac1b8u1q1qo0e18o19.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9u8vEmPKQLzYpnWquynNCEQycWLd1oWA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "74561731869-j2rokm1eatrqj4ac1b8u1q1qo0e18o19.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
