@@ -6,9 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ExpandableListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,6 +19,9 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -36,9 +41,14 @@ public class CategoryFragment extends Fragment {
 
 
     FirebaseDatabase database;
-    DatabaseReference myRef;
-    TextView text;
-    ValueEventListener listener;
+    DatabaseReference categoriesRef;
+    DatabaseReference eventsRef;
+    List<Category> categories;
+    DataSnapshot categoriesSnapshot;
+    DataSnapshot eventsSnapshot;
+    ValueEventListener categoriesListener;
+    ValueEventListener eventsListener;
+    ExpandableListAdapter adapter;
 
     public CategoryFragment() {
         // Required empty public constructor
@@ -76,5 +86,92 @@ public class CategoryFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_category, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+
+        // Access database
+        database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
+        categoriesRef = database.getReference("categories");
+        eventsRef = database.getReference("events");
+
+        // 1. Create data
+        categories = new ArrayList<>();
+
+        // 2. Initialize adapter
+        adapter = new ExpandableListAdapter(this.getContext(), categories);
+
+        // 3. Set adapter to ExpandableListView
+        ExpandableListView listView = view.findViewById(R.id.expandableListView);
+        listView.setAdapter(adapter);
+
+        categoriesListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                categoriesSnapshot = dataSnapshot;
+                createList();
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+            }
+        };
+
+        eventsListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                eventsSnapshot = dataSnapshot;
+                createList();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        };
+
+        categoriesRef.addValueEventListener(categoriesListener);
+        eventsRef.addValueEventListener(eventsListener);
+
+
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        categoriesRef.removeEventListener(categoriesListener);
+        eventsRef.removeEventListener(eventsListener);
+    }
+
+    private void createList() {
+        if (categoriesSnapshot == null || eventsSnapshot == null) {Toast.makeText(requireContext(),"Data not ready", Toast.LENGTH_LONG).show();return;}
+
+        categories.clear();
+
+        // Loop through each category
+        for (DataSnapshot categoryData : categoriesSnapshot.getChildren()) {
+            Category category = new Category(categoryData.child("categorie_name").getValue(String.class));
+
+            // Compare every event's category to this category
+            for (DataSnapshot eventData : eventsSnapshot.getChildren()) {
+                String categoryId = eventData.child("category").getValue(String.class);
+
+                Log.d("MatchCheck", "category key=[" + categoryData.getKey()
+                        + "] event=" + eventData.getKey()
+                        + " category_id=[" + categoryId + "]");
+
+                if (categoryData.getKey().equals(categoryId)) {
+                    category.items.add(new Item(
+                            eventData.child("title").getValue(String.class),
+                            eventData.child("description").getValue(String.class),
+                            eventData.child("datetime").child("start").getValue(String.class)
+                    ));
+                }
+            }
+
+            categories.add(category);
+            adapter.notifyDataSetChanged();
+        }
+        Toast.makeText(requireContext(),"Data added to category" + categories.get(0).name, Toast.LENGTH_LONG).show();
     }
 }

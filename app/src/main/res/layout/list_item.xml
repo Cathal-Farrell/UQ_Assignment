@@ -16,7 +16,7 @@
         android:layout_height="wrap_content"
         android:textSize="16sp" />
 
-
+    <!-- Child Date -->
     <TextView
         android:id="@+id/tvChildDate"
         android:layout_width="wrap_content"

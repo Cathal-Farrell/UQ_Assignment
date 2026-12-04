@@ -2,9 +2,10 @@ package com.example.uq_assignment;
 
 import android.content.Context;
 import android.database.DataSetObserver;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ExpandableListView;
+import android.widget.BaseExpandableListAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -14,10 +15,15 @@ import java.util.List;
 
 // ExpandableList code sampled from https://www.w3reference.com/blog/android-expandablelistview-example-tutorial/
 // Original was in Kotlin, I translated to Java
-public class ExpandableListAdapter implements android.widget.ExpandableListAdapter {
+public class ExpandableListAdapter extends BaseExpandableListAdapter {
 
     private Context context;
     private List<Category> categories;
+
+    ExpandableListAdapter(Context context, List<Category> categories) {
+        this.context = context;
+        this.categories = categories;
+    }
 
     @Override
     public Object getGroup(int groupPosition) {return categories.get(groupPosition);}
@@ -68,7 +74,7 @@ public class ExpandableListAdapter implements android.widget.ExpandableListAdapt
 
         if (convertView == null) {
             // Inflate new group layout
-            view = View.inflate(context, R.layout.list_category, parent);
+            view = LayoutInflater.from(context).inflate(R.layout.list_category, parent, false);
 
             // Initialize ViewHolder
             groupViewHolder = new GroupViewHolder(
@@ -89,7 +95,7 @@ public class ExpandableListAdapter implements android.widget.ExpandableListAdapt
         groupViewHolder.tvGroupName.setText(category.name);
 
         // Update arrow icon based on expansion state
-        groupViewHolder.ivArrow.setImageResource(isExpanded ? R.drawable.ic_expand_arrow : R.drawable.ic_collapse_arrow);
+        groupViewHolder.ivArrow.setImageResource(isExpanded ? R.drawable.ic_collapse_arrow : R.drawable.ic_expand_arrow);
 
         return view;
     }
@@ -100,7 +106,7 @@ public class ExpandableListAdapter implements android.widget.ExpandableListAdapt
 
         if (convertView == null) {
             // Inflate new child layout
-            view = View.inflate(context, R.layout.list_item, parent);
+            view = LayoutInflater.from(context).inflate(R.layout.list_item, parent, false);
 
             // Initialize ViewHolder
             childViewHolder = new ChildViewHolder(
@@ -132,43 +138,5 @@ public class ExpandableListAdapter implements android.widget.ExpandableListAdapt
 
 
 
-    @Override
-    public boolean areAllItemsEnabled() {
-        return false;
-    }
 
-    @Override
-    public long getCombinedChildId(long groupId, long childId) {
-        return 0;
-    }
-
-    @Override
-    public long getCombinedGroupId(long groupId) {
-        return 0;
-    }
-
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Override
-    public void onGroupCollapsed(int groupPosition) {
-
-    }
-
-    @Override
-    public void onGroupExpanded(int groupPosition) {
-
-    }
-
-    @Override
-    public void registerDataSetObserver(DataSetObserver observer) {
-
-    }
-
-    @Override
-    public void unregisterDataSetObserver(DataSetObserver observer) {
-
-    }
 }
