@@ -81,13 +81,13 @@ public class MapFragment extends Fragment {
 
         // Write a message to the database
         database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
-        myRef = database.getReference("1");
+        myRef = database.getReference("events");
 
         Button button = view.findViewById(R.id.btn1);
         button.setOnClickListener(v -> saveToDB());
     }
 
     public void saveToDB() {
-        myRef.child("event_id").setValue("evt_dub_002");
+        myRef.child("evt_dub_001").child("capacity").setValue(20);
     }
 }

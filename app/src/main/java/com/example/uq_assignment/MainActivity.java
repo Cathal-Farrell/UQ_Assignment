@@ -93,8 +93,7 @@ public class MainActivity extends AppCompatActivity {
     {
         FirebaseUser user = mAuth.getInstance().getCurrentUser();
         if (user != null) {
-            database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
-            myRef = database.getReference("1");
+
             Toast.makeText(v.getContext(),"Already logged  in", Toast.LENGTH_LONG).show();
 
 

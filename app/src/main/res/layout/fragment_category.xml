@@ -5,10 +5,12 @@
     android:layout_height="match_parent"
     tools:context=".CategoryFragment">
 
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hello World!" />
+    <!--  ExpandableList code sampled from https://www.w3reference.com/blog/android-expandablelistview-example-tutorial/ -->
+    <ExpandableListView
+    android:id="@+id/expandableListView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:divider="@android:color/darker_gray"
+    android:dividerHeight="1dp" />
 
 </FrameLayout>

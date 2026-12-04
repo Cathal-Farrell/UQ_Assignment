@@ -77,35 +77,4 @@ public class CategoryFragment extends Fragment {
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_category, container, false);
     }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-
-        // Write a message to the database
-        database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
-        myRef = database.getReference("1");
-
-        text = view.findViewById(R.id.textView);
-
-        listener = new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.child("event_id").getValue(String.class);
-                Toast.makeText(requireContext(),"somedata value is: " + value, Toast.LENGTH_LONG).show();
-                text.setText(value);
-            }
-
-            @Override
-            public void onCancelled(DatabaseError databaseError) {
-            }
-        };
-
-        myRef.addValueEventListener(listener);
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        myRef.removeEventListener(listener);
-    }
 }
