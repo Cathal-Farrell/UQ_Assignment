@@ -95,7 +95,7 @@ public class ExpandableListAdapter extends BaseExpandableListAdapter {
         groupViewHolder.tvGroupName.setText(category.name);
 
         // Update arrow icon based on expansion state
-        groupViewHolder.ivArrow.setImageResource(isExpanded ? R.drawable.ic_collapse_arrow : R.drawable.ic_expand_arrow);
+        groupViewHolder.ivArrow.setImageResource(isExpanded ? R.drawable.ic_collapse_arrow_white : R.drawable.ic_expand_arrow_white);
 
         return view;
     }
@@ -125,7 +125,7 @@ public class ExpandableListAdapter extends BaseExpandableListAdapter {
         // Bind data to child views
         Item item = (Item) getChild(groupPosition, childPosition);
         childViewHolder.tvChildName.setText(item.title);
-        childViewHolder.tvChildDate.setText(item.date);
+        childViewHolder.tvChildDate.setText(item.startDate + " - " + item.endDate + " | " + item.startTime + " - " + item.endTime);
         childViewHolder.tvChildDescription.setText(item.desc);
 
         return view;

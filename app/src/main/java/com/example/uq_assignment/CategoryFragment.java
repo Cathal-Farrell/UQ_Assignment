@@ -90,6 +90,8 @@ public class CategoryFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        // ExpandableList code sampled from https://www.w3reference.com/blog/android-expandablelistview-example-tutorial/
+        // Original was in Kotlin, I translated to Java
 
         // Access database
         database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
@@ -105,6 +107,8 @@ public class CategoryFragment extends Fragment {
         // 3. Set adapter to ExpandableListView
         ExpandableListView listView = view.findViewById(R.id.expandableListView);
         listView.setAdapter(adapter);
+        // Remove default arrow on text
+        listView.setGroupIndicator(null);
 
         categoriesListener = new ValueEventListener() {
             @Override
@@ -144,7 +148,10 @@ public class CategoryFragment extends Fragment {
     }
 
     private void createList() {
-        if (categoriesSnapshot == null || eventsSnapshot == null) {Toast.makeText(requireContext(),"Data not ready", Toast.LENGTH_LONG).show();return;}
+        if (categoriesSnapshot == null || eventsSnapshot == null) {
+            //Toast.makeText(requireContext(),"Data not ready", Toast.LENGTH_LONG).show();
+            return;
+        }
 
         categories.clear();
 
@@ -164,7 +171,10 @@ public class CategoryFragment extends Fragment {
                     category.items.add(new Item(
                             eventData.child("title").getValue(String.class),
                             eventData.child("description").getValue(String.class),
-                            eventData.child("datetime").child("start").getValue(String.class)
+                            eventData.child("datetime").child("start_date").getValue(String.class),
+                            eventData.child("datetime").child("end_date").getValue(String.class),
+                            eventData.child("datetime").child("start_time").getValue(String.class),
+                            eventData.child("datetime").child("end_time").getValue(String.class)
                     ));
                 }
             }
@@ -172,6 +182,6 @@ public class CategoryFragment extends Fragment {
             categories.add(category);
             adapter.notifyDataSetChanged();
         }
-        Toast.makeText(requireContext(),"Data added to category" + categories.get(0).name, Toast.LENGTH_LONG).show();
+        // Toast.makeText(requireContext(),"Data added to category" + categories.get(0).name, Toast.LENGTH_LONG).show();
     }
 }

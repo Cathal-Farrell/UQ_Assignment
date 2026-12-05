@@ -5,10 +5,14 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CalendarView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,6 +21,13 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -35,7 +46,12 @@ public class CalendarFragment extends Fragment {
     private String mParam2;
 
     FirebaseDatabase database;
-    DatabaseReference myRef;
+    int currDate;
+    List<Item> events;
+    DatabaseReference eventsRef;
+    DataSnapshot eventsSnapshot;
+    ValueEventListener eventsListener;
+    EventsAdapter adapter;
     TextView text;
     ValueEventListener listener;
 
@@ -80,18 +96,22 @@ public class CalendarFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
 
+        // Get current data sampled from https://www.geeksforgeeks.org/android/how-to-get-current-time-and-date-in-android/
+        DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
+        currDate = Integer.parseInt(dateFormat.format(new Date()));
+
+
         // Write a message to the database
         database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
-        myRef = database.getReference("events");
+        eventsRef = database.getReference("events");
 
-        text = view.findViewById(R.id.textView);
+        events = new ArrayList<>();
 
-        listener = new ValueEventListener() {
+        eventsListener = new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
-                Integer value = dataSnapshot.child("evt_dub_001").child("capacity").getValue(Integer.class);
-                Toast.makeText(requireContext(),"somedata value is: " + value, Toast.LENGTH_LONG).show();
-                text.setText(Integer.toString(value));
+                eventsSnapshot = dataSnapshot;
+                createList();
             }
 
             @Override
@@ -99,12 +119,78 @@ public class CalendarFragment extends Fragment {
             }
         };
 
-        myRef.addValueEventListener(listener);
+        eventsRef.addValueEventListener(eventsListener);
+
+        // Calendar code sampled from https://www.geeksforgeeks.org/android/android-creating-a-calendar-view-app/
+        CalendarView calendar = view.findViewById(R.id.calendarView);
+
+        calendar.setOnDateChangeListener(new CalendarView.OnDateChangeListener() {
+            @Override
+            public void onSelectedDayChange(CalendarView view, int year, int month, int dayOfMonth) {
+                currDate = year*10000 + (month+1)*100 + dayOfMonth;
+                createList();
+            }
+        });
+
+
+        // RecyclerView code sampled from https://www.geeksforgeeks.org/android/android-recyclerview/
+
+        RecyclerView recyclerView = view.findViewById(R.id.recyclerView);
+
+        // Set LayoutManager
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        // Set Adapter
+        adapter = new EventsAdapter(events, (item, position) -> {
+            Toast.makeText(requireContext(), item.title, Toast.LENGTH_SHORT).show();
+        });
+        recyclerView.setAdapter(adapter);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        myRef.removeEventListener(listener);
+        eventsRef.removeEventListener(eventsListener);
+    }
+
+    private void createList() {
+        if (eventsSnapshot == null) {
+            // Toast.makeText(requireContext(),"Data not ready", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        events.clear();
+
+        // Loop through each event
+        for (DataSnapshot eventData : eventsSnapshot.getChildren()) {
+
+            // Get event start and end date, break into year, month, day
+            String eventStart = eventData.child("datetime").child("start_date").getValue(String.class);
+            String eventEnd = eventData.child("datetime").child("end_date").getValue(String.class);
+
+            String[] eventStartSplit = eventStart.split("-");
+            String[] eventEndSplit = eventEnd.split("-");
+
+            int eventStartNum = Integer.parseInt(eventStartSplit[0])*10000 + Integer.parseInt(eventStartSplit[1])*100+Integer.parseInt(eventStartSplit[2]);
+            int eventEndNum = Integer.parseInt(eventEndSplit[0])*10000 + Integer.parseInt(eventEndSplit[1])*100+Integer.parseInt(eventEndSplit[2]);
+
+            // Compare every event's start and end date to currently selected
+            if (currDate >= eventStartNum && currDate <= eventEndNum) {
+                events.add(new Item(
+                        eventData.child("title").getValue(String.class),
+                        eventData.child("description").getValue(String.class),
+                        eventData.child("datetime").child("start_date").getValue(String.class),
+                        eventData.child("datetime").child("end_date").getValue(String.class),
+                        eventData.child("datetime").child("start_time").getValue(String.class),
+                        eventData.child("datetime").child("end_time").getValue(String.class)
+                ));
+            }
+
+        }
+        if (events.size() > 0) {
+            //Toast.makeText(requireContext(), "Data added to events" + events.get(0).title, Toast.LENGTH_LONG).show();
+        }
+
+        adapter.notifyDataSetChanged();
     }
 }
