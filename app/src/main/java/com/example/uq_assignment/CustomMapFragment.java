@@ -16,11 +16,16 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -60,9 +65,14 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
 
     FirebaseDatabase database;
     DatabaseReference locRef;
+    DatabaseReference eventsRef;
     List<LocationItem> locs;
+    List<Item> events;
+    EventsAdapter eventsAdapter;
     ValueEventListener locsListener;
+    ValueEventListener eventsListener;
     DataSnapshot locsSnapshot;
+    DataSnapshot eventsSnapshot;
 
     SupportMapFragment mf;
     GoogleMap map;
@@ -110,8 +120,23 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
         // Write a message to the database
         database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
         locRef = database.getReference("locations");
+        eventsRef = database.getReference("events");
 
         locs = new ArrayList<>();
+        events = new ArrayList<>();
+
+        // RecyclerView code sampled from https://www.geeksforgeeks.org/android/android-recyclerview/
+
+        RecyclerView recyclerView = view.findViewById(R.id.recyclerView);
+
+        // Set LayoutManager
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        // Set Adapter
+        eventsAdapter = new EventsAdapter(events, (item, position) -> {
+            Toast.makeText(requireContext(), item.title, Toast.LENGTH_SHORT).show();
+        });
+        recyclerView.setAdapter(eventsAdapter);
 
         locsListener = new ValueEventListener() {
             @Override
@@ -125,8 +150,20 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
             }
         };
 
-        locRef.addValueEventListener(locsListener);
+        eventsListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                eventsSnapshot = dataSnapshot;
+                createList();
+            }
 
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        };
+
+        locRef.addValueEventListener(locsListener);
+        eventsRef.addValueEventListener(eventsListener);
 
 
         // MapFragment is deprecated -> use SupportMapFragment instead
@@ -142,28 +179,56 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
         mf.getMapAsync(this);
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        locRef.removeEventListener(locsListener);
+        eventsRef.removeEventListener(eventsListener);
+    }
+
     private void createList() {
-        if (locsSnapshot == null) {
-            // Toast.makeText(requireContext(),"Data not ready", Toast.LENGTH_LONG).show();
+        if (locsSnapshot == null || eventsSnapshot == null) {
+            //Toast.makeText(requireContext(),"Data not ready", Toast.LENGTH_LONG).show();
             return;
         }
 
         locs.clear();
 
-        // Loop through each event
+        // Loop through each location
         for (DataSnapshot locData : locsSnapshot.getChildren()) {
+            LocationItem location = new LocationItem(
+                    locData.child("venue_name").getValue(String.class),
+                    locData.child("coordinates").child("lat").getValue(Double.class),
+                    locData.child("coordinates").child("lng").getValue(Double.class),
+                    locData.child("address").getValue(String.class)
+            );
 
-            // Get latitude, longitude, name, address
-            double lat = locData.child("coordinates").child("lat").getValue(Double.class);
-            double lng = locData.child("coordinates").child("lng").getValue(Double.class);
-            String name = locData.child("venue_name").getValue(String.class);
-            String address = locData.child("address").getValue(String.class);
+            // Compare every event's location to this location
+            for (DataSnapshot eventData : eventsSnapshot.getChildren()) {
+                String locationId = eventData.child("location").getValue(String.class);
 
-            locs.add(new LocationItem(name, lat, lng, address));
+                Log.d("MatchCheck", "category key=[" + locData.getKey()
+                        + "] event=" + eventData.getKey()
+                        + " category_id=[" + locationId + "]");
+
+                if (locData.getKey().equals(locationId)) {
+                    location.events.add(new Item(
+                            eventData.child("title").getValue(String.class),
+                            eventData.child("description").getValue(String.class),
+                            eventData.child("datetime").child("start_date").getValue(String.class),
+                            eventData.child("datetime").child("end_date").getValue(String.class),
+                            eventData.child("datetime").child("start_time").getValue(String.class),
+                            eventData.child("datetime").child("end_time").getValue(String.class)
+                    ));
+                }
+            }
+
+            locs.add(location);
+            if (map != null) {
+                drawMarkers();
+            }
         }
-        if (locs.size() > 0) {
-            //Toast.makeText(requireContext(), "Data added to locs" + locs.get(0).name, Toast.LENGTH_LONG).show();
-        }
+        // Toast.makeText(requireContext(),"Data added to category" + categories.get(0).name, Toast.LENGTH_LONG).show();
     }
 
     public void showMap() {
@@ -192,16 +257,27 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
         map.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
             @Override
             public boolean onMarkerClick(Marker marker) {
-                // Triggered when user click any marker on the map
+                LocationItem loc = (LocationItem) marker.getTag();
+                events.clear();
+                for (Item event : loc.events) {
+                    events.add(event);
+                }
+                eventsAdapter.notifyDataSetChanged();
                 return false;
             }
         });
 
+        drawMarkers();
+    }
+
+    private void drawMarkers() {
+        map.clear();
         for (LocationItem loc : locs) {
-            map.addMarker(new MarkerOptions()
+            Marker marker = map.addMarker(new MarkerOptions()
                     .position(new LatLng(loc.lat, loc.lng))
                     .title(loc.name)
                     .snippet(loc.address));
+            marker.setTag(loc);
         }
     }
 
