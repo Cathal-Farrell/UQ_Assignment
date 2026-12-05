@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
                     replaceFragment(new CategoryFragment());
                     return true;
                 } else if (itemId == R.id.map) {
-                    replaceFragment(new MapFragment());
+                    replaceFragment(new CustomMapFragment());
                     return true;
                 } else if (itemId == R.id.calendar) {
                     replaceFragment(new CalendarFragment());
