@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TimePicker;
 import android.widget.Toast;
 
@@ -38,6 +39,7 @@ public class AddEventActivity extends AppCompatActivity implements AdapterView.O
     EditText editTitle, editDescription, editPartner, editCapacity,
             editAccessibility, editStartDate, editEndDate, editStartTime, editEndTime;
     Spinner spinLocation, spinCategory, spinRecurrence;
+    Switch isFreeSwitch;
     List<LocationItem> locations;
     List<Category> categories;
     ArrayAdapter<LocationItem> adLocation;
@@ -118,6 +120,7 @@ public class AddEventActivity extends AppCompatActivity implements AdapterView.O
         editEndDate = findViewById(R.id.editEndDate);
         editStartTime = findViewById(R.id.editStartTime);
         editEndTime = findViewById(R.id.editEndTime);
+        isFreeSwitch = findViewById(R.id.isFreeSwitch);
 
         editStartDate.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -275,12 +278,39 @@ public class AddEventActivity extends AppCompatActivity implements AdapterView.O
         String title = editTitle.getText().toString();
         String description = editDescription.getText().toString();
         String partner = editPartner.getText().toString();
-        int capacity = Integer.parseInt(editCapacity.getText().toString());
-        String accessibility = editAccessibility.getText().toString();
         String startDate = editStartDate.getText().toString();
         String endDate = editEndDate.getText().toString();
         String startTime = editStartTime.getText().toString();
         String endTime = editEndTime.getText().toString();
+        String capacityString = editCapacity.getText().toString();
+        String accessibility = editAccessibility.getText().toString();
 
+        if (title.isEmpty() || description.isEmpty() || partner.isEmpty() || capacityString.isEmpty() ||
+                startDate.isEmpty() || endDate.isEmpty() || startTime.isEmpty() || endTime.isEmpty()) {
+            Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        int capacity = Integer.parseInt(capacityString);
+
+        List<String> accessibilities = new ArrayList<>();
+        for (String option : accessibility.split(", ")) {
+            accessibilities.add(option);
+        }
+
+        LocationItem location = (LocationItem) spinLocation.getSelectedItem();
+        Category category = (Category) spinCategory.getSelectedItem();
+        String recurrence = spinRecurrence.getSelectedItem().toString();
+
+        boolean isFree = isFreeSwitch.isChecked();
+
+        ItemData event = new ItemData(title, description, startDate, endDate, startTime, endTime, recurrence, partner, capacity, accessibilities, location.id, category.id, isFree);
+
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
+        DatabaseReference feedbackRef = database.getReference("events");
+        DatabaseReference newEntry = feedbackRef.push();
+        newEntry.setValue(event);
+
+        finish();
     }
 }
