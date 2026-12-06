@@ -1,6 +1,7 @@
 package com.example.uq_assignment;
 
 public class Item {
+    String id;
     String title;
     String desc;
     String startDate;
@@ -9,7 +10,8 @@ public class Item {
     String endTime;
 
 
-    Item(String title, String desc, String startDate, String endDate, String startTime, String endTime) {
+    Item(String id, String title, String desc, String startDate, String endDate, String startTime, String endTime) {
+        this.id = id;
         this.title = title;
         this.desc = desc;
         this.startDate = startDate;

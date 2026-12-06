@@ -5,6 +5,7 @@ import static android.content.Context.LOCATION_SERVICE;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationManager;
@@ -134,7 +135,9 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
 
         // Set Adapter
         eventsAdapter = new EventsAdapter(events, (item, position) -> {
-            Toast.makeText(requireContext(), item.title, Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(requireContext(), EventDetailsActivity.class);
+            intent.putExtra("eventId", item.id);
+            startActivity(intent);
         });
         recyclerView.setAdapter(eventsAdapter);
 
@@ -213,6 +216,7 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
 
                 if (locData.getKey().equals(locationId)) {
                     location.events.add(new Item(
+                            eventData.getKey(),
                             eventData.child("title").getValue(String.class),
                             eventData.child("description").getValue(String.class),
                             eventData.child("datetime").child("start_date").getValue(String.class),
@@ -282,13 +286,16 @@ public class CustomMapFragment extends Fragment implements OnMapReadyCallback, G
     }
 
     private void updateMap() {
-        double lat, lon;
+        double lat = 53.343908;
+        double lon = -6.267554;
 
         LocationManager locationManager = (LocationManager) requireContext().getSystemService(LOCATION_SERVICE);
         try {
             Location loc = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-            lat = loc.getLatitude();
-            lon = loc.getLongitude();
+            if (loc != null) {
+                lat = loc.getLatitude();
+                lon = loc.getLongitude();
+            }
         }
         catch (SecurityException ex)
         {

@@ -1,5 +1,6 @@
 package com.example.uq_assignment;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -110,6 +111,18 @@ public class CategoryFragment extends Fragment {
         // Remove default arrow on text
         listView.setGroupIndicator(null);
 
+        listView.setOnChildClickListener(new ExpandableListView.OnChildClickListener() {
+            @Override
+            public boolean onChildClick(ExpandableListView parent, View v, int groupPosition, int childPosition, long id) {
+                Item item = (Item) adapter.getChild(groupPosition, childPosition);
+
+                Intent intent = new Intent(requireContext(), EventDetailsActivity.class);
+                intent.putExtra("eventId", item.id);
+                startActivity(intent);
+                return true;
+            }
+        });
+
         categoriesListener = new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
@@ -169,6 +182,7 @@ public class CategoryFragment extends Fragment {
 
                 if (categoryData.getKey().equals(categoryId)) {
                     category.items.add(new Item(
+                            eventData.getKey(),
                             eventData.child("title").getValue(String.class),
                             eventData.child("description").getValue(String.class),
                             eventData.child("datetime").child("start_date").getValue(String.class),

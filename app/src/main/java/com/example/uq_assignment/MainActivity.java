@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -52,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        mAuth = FirebaseAuth.getInstance();
 
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_nav_bar);
 
@@ -81,6 +83,40 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        Button adminButton = findViewById(R.id.adminButton);
+        adminButton.setVisibility(View.GONE);
+
+        FirebaseUser user = mAuth .getCurrentUser();
+        if (user == null) {return;}
+
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://uq-assignment-default-rtdb.europe-west1.firebasedatabase.app/");
+        DatabaseReference adminsRef = database.getReference("admins");
+
+        ValueEventListener adminsListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                for (DataSnapshot adminData : snapshot.getChildren()) {
+                    if (adminData.getKey().equals(user.getUid())) {
+                        adminButton.setVisibility(View.VISIBLE);
+                    }
+                }
+
+
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        };
+
+        adminsRef.addValueEventListener(adminsListener);
+    }
+
     private  void replaceFragment (Fragment fragment){
         FragmentManager fragmentManager = getSupportFragmentManager();
         FragmentTransaction transaction = fragmentManager.beginTransaction();
@@ -92,16 +128,7 @@ public class MainActivity extends AppCompatActivity {
     public void login(View v)
     {
         FirebaseUser user = mAuth.getInstance().getCurrentUser();
-        if (user != null) {
-
-            Toast.makeText(v.getContext(),"Already logged  in", Toast.LENGTH_LONG).show();
-
-
-        }
-        else
-        {
-            Intent i = new Intent(this,AuthActivity.class);
-            startActivity(i);
-        }
+        Intent i = new Intent(this,AuthActivity.class);
+        startActivity(i);
     }
 }

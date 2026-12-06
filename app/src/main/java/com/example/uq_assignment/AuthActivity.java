@@ -30,11 +30,7 @@ public class AuthActivity extends AppCompatActivity {
     @Override
     public void onStart() {
         super.onStart();
-        // 3. Check if a user is already signed in on app launch
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
-            goToMainActivity(currentUser);
-        }
+
     }
 
     /**
@@ -133,5 +129,20 @@ public class AuthActivity extends AppCompatActivity {
         registerNewUser(email,password);
 
 
+    }
+
+    public void logoutClick(View view) {
+        FirebaseUser user = mAuth.getCurrentUser();
+        if (user == null) {
+            Toast.makeText(this, "User not logged in", Toast.LENGTH_LONG).show();
+        }
+        else {
+            Toast.makeText(this, "User logged out", Toast.LENGTH_LONG).show();
+            mAuth.signOut();
+        }
+    }
+
+    public void addEventClick(View view) {
+        startActivity(new Intent(this, AddEventActivity.class));
     }
 }

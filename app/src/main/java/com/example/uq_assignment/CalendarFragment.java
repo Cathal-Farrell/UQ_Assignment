@@ -1,5 +1,6 @@
 package com.example.uq_assignment;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -142,7 +143,9 @@ public class CalendarFragment extends Fragment {
 
         // Set Adapter
         adapter = new EventsAdapter(events, (item, position) -> {
-            Toast.makeText(requireContext(), item.title, Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(requireContext(), EventDetailsActivity.class);
+            intent.putExtra("eventId", item.id);
+            startActivity(intent);
         });
         recyclerView.setAdapter(adapter);
     }
@@ -177,6 +180,7 @@ public class CalendarFragment extends Fragment {
             // Compare every event's start and end date to currently selected
             if (currDate >= eventStartNum && currDate <= eventEndNum) {
                 events.add(new Item(
+                        eventData.getKey(),
                         eventData.child("title").getValue(String.class),
                         eventData.child("description").getValue(String.class),
                         eventData.child("datetime").child("start_date").getValue(String.class),
