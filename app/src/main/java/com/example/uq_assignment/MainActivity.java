@@ -131,4 +131,8 @@ public class MainActivity extends AppCompatActivity {
         Intent i = new Intent(this,AuthActivity.class);
         startActivity(i);
     }
+
+    public void addEventClick(View view) {
+        startActivity(new Intent(this, AddEventActivity.class));
+    }
 }

@@ -141,8 +141,4 @@ public class AuthActivity extends AppCompatActivity {
             mAuth.signOut();
         }
     }
-
-    public void addEventClick(View view) {
-        startActivity(new Intent(this, AddEventActivity.class));
-    }
 }
